@@ -2,6 +2,14 @@ package musica;
 
 public class Instrumento {
 
+    // IDs General MIDI (1-128) usados pelo programa; antes eram literais repetidos em TrocaInstrumento e Vozes.
+    public static final int PIANO_ACUSTICO = 1;
+    public static final int TUBULAR_BELLS = 15;
+    public static final int ORGAO = 20;
+    public static final int BANDONEON = 24;
+    public static final int FAGOTE = 71;
+    public static final int AGOGO = 114;
+
     private final int idMidi;
     private final String nome;
 

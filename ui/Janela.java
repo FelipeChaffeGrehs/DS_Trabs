@@ -579,7 +579,7 @@ public class Janela extends JFrame {
             return;
         }
 
-        playlistAtual.recuarParaAnteriorDuranteReproducao();
+        playlistAtual.anterior();
 
         // Força a parada imediata do som no motor do Java e finaliza o player
         try {

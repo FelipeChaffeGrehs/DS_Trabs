@@ -1,14 +1,13 @@
 package musica;
 
-public class ContextoChar {
+/**
+ * Um pedaço do texto (ex.: "C#:2", "a", ";") e o que a regra precisa saber sobre o que veio antes.
+ * Carregar {@code anteriorEhNota} aqui evita que cada regra tenha de lembrar de zerar a flag no estado.
+ */
+public record ContextoChar(String pedaco, boolean anteriorEhNota) {
 
-    public final String pedaco;
-    public final char atual;
-
-    //Recebe um conjunto de caracteres que vamos chamar de pedaco e armazena apenas o
-    //char da String na variavel atual Ex: "A:3" atual = "A"
-    public ContextoChar(String pedaco) {
-        this.pedaco = pedaco;
-        this.atual = pedaco.charAt(0);
+    /** Primeiro caractere do pedaço, usado para escolher a regra. */
+    public char atual() {
+        return pedaco.charAt(0);
     }
 }

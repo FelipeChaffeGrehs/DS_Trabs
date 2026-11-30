@@ -1,93 +1,72 @@
 package musica;
 
+import regras.AnalisaChar;
+
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import regras.AnalisaChar;
 
+/** Traduz o texto (uma voz por linha) para a sintaxe do JFugue aplicando as regras de mapeamento. */
 public class Tradutor {
 
+    /** Atraso no começo da linha. Ex.: [3] */
+    private static final Pattern ATRASO = Pattern.compile("^\\s*\\[(\\d{1,3})]\\s*");
+
     private final List<AnalisaChar> regras;
+    private final AnalisaChar regraPadrao;
 
-    //Construtor da classe, recebe uma lista de regras de mapeamento
-    public Tradutor(List<AnalisaChar> regras) {
-        this.regras = regras;
+    /**
+     * @param regras      testadas em ordem; vale a primeira que reconhecer o caractere
+     * @param regraPadrao usada quando nenhuma das outras reconhece (por isso a ordem da lista não precisa mais
+     *                    ter a regra "aceita tudo" por último)
+     */
+    public Tradutor(List<AnalisaChar> regras, AnalisaChar regraPadrao) {
+        this.regras = List.copyOf(regras);
+        this.regraPadrao = regraPadrao;
     }
 
-    /*Aqui temos dois metodos com o mesmo nome, mas parametros diferentes.
-    Isso foi feito para definir como padrão o instrumento musical em 7,
-    o volume inicial em 100 e a oitava inicial em 6*/
-    public String traduzir(String texto, int bpmInicial) {
-        return traduzir(texto, bpmInicial, 7, 100, 6);
-    }
-
-
-    public String traduzir(String texto, int bpmInicial, int instrumentoInicial, int volumeInicial, int oitavaInicial) {
-        //Separa o texto sempre que há quebra de linha em um array de linhas
+    public String traduzir(String texto, ConfiguracaoMusica config) {
         String[] linhas = texto.split("\\R");
-
-        //Checa se a entrada tem linhas ≤ numero de vozes de maximo
         if (linhas.length > Vozes.MAXIMO_DE_VOZES) {
-            throw new IllegalArgumentException("O texto tem " + linhas.length + " linhas, mas o máximo é " + Vozes.MAXIMO_DE_VOZES + " vozes.");
+            throw new IllegalArgumentException("O texto tem " + linhas.length
+                    + " linhas, mas o máximo é " + Vozes.MAXIMO_DE_VOZES + " vozes.");
         }
 
-        //Prepara a musica com o bpm inicial
-        StringBuilder musica = new StringBuilder("T" + bpmInicial + " ");
+        StringBuilder musica = new StringBuilder(FormatacaoJF.andamento(config.bpm()));
+        int bpmAtual = config.bpm();
 
-        //Registra o bpm atual como o bpm inicial passado de parametro
-        int bpmAtual = bpmInicial;
-
-        //Para cada linha (voz) executa as funcoes abaixo
         for (int i = 0; i < linhas.length; i++) {
-            //Cria a voz (oitava, volume e instrumento) de cada linha
-            ParametrosAtuais parametros = Vozes.criar(i, instrumentoInicial, volumeInicial, oitavaInicial);
-
-            //Configura o BPM dos parametros de cada voz com o bpm atual
-            parametros.setBPM(bpmAtual);
-
-            //Concatena na musica qual voz esta tocando (V0, V1, V2, V3)
-            musica.append("V").append(i).append(" ");
-
-            //Concatena na musica a traducao de cada linha
-            musica.append(traduzirLinha(linhas[i], parametros));
-            bpmAtual = parametros.getBPM();
+            ParametrosAtuais parametros = Vozes.criar(i, config, bpmAtual);
+            musica.append(FormatacaoJF.voz(i)).append(traduzirLinha(linhas[i], parametros));
+            bpmAtual = parametros.getBpm(); // o andamento alterado numa voz continua na próxima
         }
         return musica.toString().trim();
     }
 
-    //Pattern que verifica se tem algum atraso Ex: [3]
-    private static final Pattern ATRASO = Pattern.compile("^\\s*\\[(\\d{1,3})]\\s*");
     private String traduzirLinha(String linha, ParametrosAtuais parametros) {
-        //Cria StringBuilder para concatenar todas instruções de uma voz
-        StringBuilder voz = new StringBuilder();
+        StringBuilder voz = new StringBuilder(FormatacaoJF.mudaInstrumento(parametros.getNumInstrumento()));
 
-        //Concatena a instrução de instrumento Ex: I12
-        voz.append("I").append(parametros.getNumInstrumento() - 1).append(" ");
-
-        //Busca o padrao do pattern na String da linha recebida como parametro
         Matcher atraso = ATRASO.matcher(linha);
-
-        /*Se acha um caso de atraso, concatena o numero de silencios desejados
-          Ex: [4] adiciona 4 silencios no comeco */
         if (atraso.find()) {
-            int beats = Integer.parseInt(atraso.group(1));
-            voz.append("Rq ".repeat(beats));
-
-            //Tira [3] da linha para nao ser traduzida posteriormente
+            voz.append(FormatacaoJF.pausa().repeat(Integer.parseInt(atraso.group(1))));
             linha = linha.substring(atraso.end());
         }
 
-        //Chama o metodo separar da classe Selecionador e faz um for na lista de Strings retornada
         for (String pedaco : Selecionador.separar(linha)) {
-            ContextoChar contexto = new ContextoChar(pedaco);
-            //Pega a lista de regras passadas no construtor e ve qual é a regra de cada pedaco
-            for (AnalisaChar regra : regras) {
-                if (regra.testeChar(contexto.atual)) {
-                    voz.append(regra.traducaoTexto(contexto, parametros));
-                    break;
-                }
+            // A flag é zerada aqui, uma vez só; só a regra Nota volta a ligá-la.
+            ContextoChar contexto = new ContextoChar(pedaco, parametros.isAnteriorEhNota());
+            parametros.setAnteriorEhNota(false);
+            voz.append(escolherRegra(contexto.atual()).traducaoTexto(contexto, parametros));
+        }
+        return voz.toString();
+    }
+
+    private AnalisaChar escolherRegra(char c) {
+        for (AnalisaChar regra : regras) {
+            if (regra.testeChar(c)) {
+                return regra;
             }
         }
-        return voz.toString(); //Transforma a StringBuilder de volta a String
+        return regraPadrao;
     }
 }

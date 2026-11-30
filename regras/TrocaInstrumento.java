@@ -2,37 +2,40 @@ package regras;
 
 import musica.ContextoChar;
 import musica.FormatacaoJF;
+import musica.Instrumento;
 import musica.ParametrosAtuais;
 
+/**
+ * '!' Bandoneon, ',' Agogô, ';' e dígitos ímpares Tubular Bells;
+ * dígitos pares somam o seu valor ao número do instrumento atual.
+ */
 public class TrocaInstrumento implements AnalisaChar {
 
-    private static final int BANDONEON = 24;
-    private static final int AGOGO = 114;
-    private static final int TUBULAR_BELLS = 15;
-    private static final int TOTAL_INSTRUMENTOS = 128;
+    private static final String DIGITOS_PARES = "02468";
+    private static final String DIGITOS_IMPARES = "13579";
+    private static final String SIMBOLOS = "!,;";
 
-    //Polimorfismo da testeChar, verifica se é um dos caracteres que trocam de instrumento
     @Override
     public boolean testeChar(char c) {
-        return "!,;0123456789".indexOf(c) >= 0;
+        return SIMBOLOS.indexOf(c) >= 0 || DIGITOS_PARES.indexOf(c) >= 0 || DIGITOS_IMPARES.indexOf(c) >= 0;
     }
 
-    //Polimorfismo da traducaoTexto, executa o comando de cada regra
     @Override
-    public String traducaoTexto(ContextoChar contexto, ParametrosAtuais pAtual) {
-        int novo = switch (contexto.atual) {
-            case '!' -> BANDONEON;
-            case ',' -> AGOGO;
-            case ';', '1', '3', '5', '7', '9' -> TUBULAR_BELLS;
-            //Se for algarismo par, ele eh somado ao numero atual do instrumento
-            case '0', '2', '4', '6', '8' -> pAtual.getNumInstrumento() + (contexto.atual - '0');
-            default -> throw new IllegalStateException("Caractere inesperado: " + contexto.atual);
-        };
+    public String traducaoTexto(ContextoChar contexto, ParametrosAtuais parametros) {
+        char c = contexto.atual();
+        if (DIGITOS_PARES.indexOf(c) >= 0) {
+            parametros.somarAoInstrumento(c - '0');
+        } else {
+            parametros.trocarInstrumento(instrumentoFixo(c));
+        }
+        return FormatacaoJF.mudaInstrumento(parametros.getNumInstrumento());
+    }
 
-        //Ajusta o numero do instrumento para que ele fique entre 1 e TOTAL_INSTRUMENTOS
-        novo = (novo - 1) % TOTAL_INSTRUMENTOS + 1;
-        pAtual.setNumInstrumento(novo);
-        pAtual.setAnteriorEhNota(false);
-        return FormatacaoJF.mudaInstrumento(novo);
+    private static int instrumentoFixo(char c) {
+        return switch (c) {
+            case '!' -> Instrumento.BANDONEON;
+            case ',' -> Instrumento.AGOGO;
+            default -> Instrumento.TUBULAR_BELLS; // ';' e dígitos ímpares
+        };
     }
 }

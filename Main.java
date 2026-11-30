@@ -6,7 +6,7 @@ import ui.Janela;
 public class Main {
 
     public static void main(String[] args) {
-        Tradutor tradutor = new Tradutor(InicializaRegras.criarRegras());
+        Tradutor tradutor = new Tradutor(InicializaRegras.criarRegras(), InicializaRegras.criarRegraPadrao());
         SwingUtilities.invokeLater(() -> new Janela(tradutor).setVisible(true));
     }
 }

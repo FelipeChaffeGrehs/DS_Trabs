@@ -88,7 +88,7 @@ java -cp "bin;lib/jfugue-5.0.9.jar" Main
 3. Escolha o instrumento inicial na barra inferior (opcional).
 4. Clique no botão **▶** (play) para ouvir.
 
-> Dica: A pasta [`testes/`](testes/) tem músicas prontas para abrir pelo botão **Abrir TXT**: *Brilha Brilha Estrelinha, Jingle Bells, Noite Feliz, Parabéns, escalas*, entre outras.
+> Dica: A pasta [`test`](test/) tem músicas prontas para abrir pelo botão **Abrir TXT**: *Brilha Brilha Estrelinha, Jingle Bells, Noite Feliz, Parabéns, escalas*, entre outras.
 
 ### A interface
 
@@ -220,7 +220,7 @@ DS_Trabs/
 │   ├── BarraProgresso.java   # Barra de progresso da música
 │   └── oceano.gif
 │
-└── testes/                   # Músicas de exemplo em .txt
+└── test/                   # Músicas de exemplo em .txt
 ```
 
 

@@ -1,4 +1,4 @@
-package testes;
+package test;
 
 public class TestesControlador {
 }

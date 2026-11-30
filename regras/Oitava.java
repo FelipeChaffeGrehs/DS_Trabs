@@ -3,26 +3,24 @@ package regras;
 import musica.ContextoChar;
 import musica.ParametrosAtuais;
 
+/** '.' e '?' sobem uma oitava; 'V' desce uma. */
 public class Oitava implements AnalisaChar {
 
-    //Polimorfismo da testeChar, verifica se é algum dos caracteres
+    private static final String SOBE = ".?";
+    private static final String DESCE = "V";
+
     @Override
     public boolean testeChar(char c) {
-        return switch (c) {
-            case '.', '?', 'V' -> true;
-            default -> false;
-        };
+        return SOBE.indexOf(c) >= 0 || DESCE.indexOf(c) >= 0;
     }
 
-    //Polimorfismo da traducaoTexto, executa o comando de cada regra
     @Override
-    public String traducaoTexto(ContextoChar contexto, ParametrosAtuais pAtual) {
-        if (contexto.atual == 'V') {
-            pAtual.descerOitava();
+    public String traducaoTexto(ContextoChar contexto, ParametrosAtuais parametros) {
+        if (DESCE.indexOf(contexto.atual()) >= 0) {
+            parametros.descerOitava();
         } else {
-            pAtual.subirOitava();
+            parametros.subirOitava();
         }
-        pAtual.setAnteriorEhNota(false);
-        return ""; //Retorna String vazia, pois apenas muda oitava
+        return "";
     }
 }

@@ -4,18 +4,18 @@ import musica.ContextoChar;
 import musica.FormatacaoJF;
 import musica.ParametrosAtuais;
 
+/** a-g (minúsculas): pausa de uma semínima. */
 public class Silencio implements AnalisaChar {
 
-    //Polimorfismo da testeChar, verifica se é algum dos caracteres em abcdefgh
+    private static final String LETRAS = "abcdefgh";
+
     @Override
     public boolean testeChar(char c) {
-        return ("abcdefgh".indexOf(c) >= 0);
+        return LETRAS.indexOf(c) >= 0;
     }
 
-    //Polimorfismo da traducaoTexto, executa o comando de cada regra
     @Override
-    public String traducaoTexto(ContextoChar contexto, ParametrosAtuais pAtual) {
-        pAtual.setAnteriorEhNota(false);
+    public String traducaoTexto(ContextoChar contexto, ParametrosAtuais parametros) {
         return FormatacaoJF.pausa();
     }
 }

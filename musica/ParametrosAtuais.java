@@ -1,52 +1,71 @@
 package musica;
 
+/**
+ * Estado de uma voz enquanto o texto é lido. As regras pedem as mudanças por métodos com nome de intenção
+ * (dobrarVolume, alterarBpm...) em vez de calcular limites por conta própria.
+ */
 public class ParametrosAtuais {
-
-    private boolean anteriorEhNota = false;
-    private int volume = 64;
-    private String ultimaNota = null;
-    private int numInstrumento;
-    private char ultimaDuracao;
-    private int bpm;
-    public static final int OITAVA_MINIMA = 0;
-    public static final int OITAVA_MAXIMA = 9;
 
     private final int oitavaBase;
     private int oitava;
+    private int volume;
+    private int numInstrumento;
+    private int bpm;
 
-    public ParametrosAtuais(int oitavaBase) {
+    private String ultimaNota = null;
+    private char ultimaDuracao = Duracao.PADRAO;
+    private boolean anteriorEhNota = false;
+
+    public ParametrosAtuais(int oitavaBase, int volume, int numInstrumento, int bpm) {
         this.oitavaBase = oitavaBase;
         this.oitava = oitavaBase;
-    }
-
-    //Se nova oitava ultrapassar o limite máximo das oitavas, ele retorna a oitava base
-    public void subirOitava() {
-        oitava = (oitava + 1 > OITAVA_MAXIMA) ? oitavaBase : oitava + 1;
-    }
-
-    //Se nova oitava for menor que o limite minimo das oitavas, ele retorna a oitava base
-    public void descerOitava() {
-        oitava = (oitava - 1 < OITAVA_MINIMA) ? oitavaBase : oitava - 1;
-    }
-
-    public int getOitava() {
-        return oitava;
-    }
-
-    public int getVolume() {
-        return volume;
-    }
-
-    public void setVolume(int volume) {
         this.volume = volume;
+        this.numInstrumento = numInstrumento;
+        this.bpm = bpm;
     }
 
-    public String getUltimaNota() {
-        return ultimaNota;
+    // ---- oitava ----
+
+    /** Se passar da oitava máxima, volta para a oitava base da voz. */
+    public void subirOitava() {
+        oitava = (oitava + 1 > Limites.OITAVA_MAXIMA) ? oitavaBase : oitava + 1;
     }
 
-    public void setUltimaNota(String ultimaNota) {
-        this.ultimaNota = ultimaNota;
+    /** Se passar da oitava mínima, volta para a oitava base da voz. */
+    public void descerOitava() {
+        oitava = (oitava - 1 < Limites.OITAVA_MINIMA) ? oitavaBase : oitava - 1;
+    }
+
+    // ---- volume / andamento / instrumento ----
+
+    public void dobrarVolume() {
+        volume = Math.min(volume * 2, Limites.VOLUME_MAXIMO);
+    }
+
+    public void alterarBpm(int variacao) {
+        bpm = Math.max(Limites.BPM_MINIMO, Math.min(Limites.BPM_MAXIMO, bpm + variacao));
+    }
+
+    /** Troca o instrumento; passou de 128, volta ao começo da lista. */
+    public void trocarInstrumento(int novo) {
+        numInstrumento = (novo - 1) % Limites.TOTAL_INSTRUMENTOS + 1;
+    }
+
+    public void somarAoInstrumento(int delta) {
+        trocarInstrumento(numInstrumento + delta);
+    }
+
+    // ---- notas ----
+
+    public void registrarNota(String nota, char duracao) {
+        this.ultimaNota = nota;
+        this.ultimaDuracao = duracao;
+        this.anteriorEhNota = true;
+    }
+
+    /** A última nota registrada, na oitava e volume de agora, já no formato do JFugue. */
+    public String notaAtual() {
+        return FormatacaoJF.nota(ultimaNota, oitava, ultimaDuracao, volume);
     }
 
     public boolean isAnteriorEhNota() {
@@ -57,27 +76,19 @@ public class ParametrosAtuais {
         this.anteriorEhNota = valor;
     }
 
-    public void setNumInstrumento(int numInstrumento) {
-        this.numInstrumento = numInstrumento;
+    public int getOitava() {
+        return oitava;
+    }
+
+    public int getVolume() {
+        return volume;
     }
 
     public int getNumInstrumento() {
         return numInstrumento;
     }
 
-    public char getUltimaDuracao() {
-        return ultimaDuracao;
-    }
-
-    public void setUltimaDuracao(char ultimaDuracao) {
-        this.ultimaDuracao = ultimaDuracao;
-    }
-
-    public void setBPM(int bpm) {
-        this.bpm = bpm;
-    }
-
-    public int getBPM() {
+    public int getBpm() {
         return bpm;
     }
 }

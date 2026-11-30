@@ -6,10 +6,10 @@ import musica.ParametrosAtuais;
 
 public class Silencio implements AnalisaChar {
 
-    //Polimorfismo da testeChar, verifica se é algum dos caracteres em abcdefg
+    //Polimorfismo da testeChar, verifica se é algum dos caracteres em abcdefgh
     @Override
     public boolean testeChar(char c) {
-        return ("abcdefg".indexOf(c) >= 0);
+        return ("abcdefgh".indexOf(c) >= 0);
     }
 
     //Polimorfismo da traducaoTexto, executa o comando de cada regra

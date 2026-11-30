@@ -65,7 +65,7 @@ public class Janela extends JFrame {
     private JSlider sliderVolume = Tema.slider(0, 100, 100);
     private JSlider sliderBpm = Tema.slider(20, 300, 120);
 
-    private JButton botaoPlayPause = Tema.botaoPlayCircular();
+    private JButton botaoPlayPause = Tema.botaoPlay();
     private JButton botaoParar = Tema.botaoIcone("⏹");
     private BarraProgresso barraProgresso = new BarraProgresso();
 

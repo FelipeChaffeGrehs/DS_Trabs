@@ -3,8 +3,11 @@ package reproducao;
 import org.jfugue.player.ManagedPlayer;
 import org.jfugue.player.Player;
 import org.jfugue.player.SequencerManager;
+import org.jfugue.player.SynthesizerManager;
 
+import javax.sound.midi.MidiChannel;
 import javax.sound.midi.MidiUnavailableException;
+import javax.sound.midi.Synthesizer;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -24,6 +27,12 @@ public class MotorJFugue implements MotorDeSom {
     public void interromper() {
         try {
             SequencerManager.getInstance().getSequencer().stop();
+            Synthesizer sintetizador = SynthesizerManager.getInstance().getSynthesizer();
+            for (MidiChannel canal : sintetizador.getChannels()) {
+                if (canal != null) {
+                    canal.allSoundOff();
+                }
+            }
         } catch (MidiUnavailableException | RuntimeException ex) {
             LOG.log(Level.FINE, "Não foi possível parar o sequenciador", ex);
         }

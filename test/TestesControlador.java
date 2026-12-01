@@ -17,7 +17,6 @@ import java.util.concurrent.TimeUnit;
 
 public class TestesControlador {
 
-    /** Motor falso: tocar() bloqueia pela duração ou até ser interrompido. */
     static class MotorFalso implements MotorDeSom {
         static volatile long duracaoMs = 300;
         static volatile boolean falhar = false;
@@ -138,7 +137,6 @@ public class TestesControlador {
         c.parar();
     }
 
-    /** Antes: reiniciar a playlist com ela tocando deixava duas threads avançando a mesma fila. */
     static void playlistReiniciadaNaoCriaDuasThreads() throws Exception {
         MotorFalso.duracaoMs = 200;
         Registro r = new Registro();
@@ -191,7 +189,6 @@ public class TestesControlador {
         igual("terminou normalmente", "estado:false", r.copia().get(r.copia().size() - 1));
     }
 
-    /** Antes: a thread morria em silêncio e o botão ficava preso em 'tocando'. */
     static void falhaNoMotorAvisaEPara() throws Exception {
         MotorFalso.falhar = true;
         try {

@@ -47,10 +47,6 @@ public class Album {
         return null;
     }
 
-    public List<ListaPlaylist> getPlaylists() {
-        return playlists;
-    }
-
     public int tamanho() {
         return playlists.size();
     }
